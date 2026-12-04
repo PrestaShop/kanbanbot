@@ -14,7 +14,8 @@ class PullRequestLabeledStrategy implements CommandStrategyInterface
 {
     public function __construct(
         private readonly string $pullRequestDashboardNumber,
-    ) {}
+    ) {
+    }
 
     /**
      * @param array{

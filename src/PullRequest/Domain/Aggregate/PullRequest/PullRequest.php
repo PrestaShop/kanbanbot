@@ -23,7 +23,8 @@ class PullRequest
         private string $targetBranch,
         private string $bodyDescription = '',
         private ?int $milestoneNumber = null,
-    ) {}
+    ) {
+    }
 
     /**
      * @param string[]   $labels
@@ -80,7 +81,7 @@ class PullRequest
         }
         $validApprovals = array_filter(
             $this->approvals,
-            static fn(Approval $approval) => in_array($approval->author, $committers, true)
+            static fn (Approval $approval) => in_array($approval->author, $committers, true)
         );
         $requiredApprovals = 'PrestaShop' === $this->id->repositoryName ? 2 : 1;
 
