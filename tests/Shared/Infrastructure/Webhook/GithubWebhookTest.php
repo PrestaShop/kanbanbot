@@ -277,6 +277,7 @@ class GithubWebhookTest extends WebTestCase
                         "name": "Waiting for QA by Community"
                     },
                     "pull_request": {
+                        "draft": false,
                         "base": {
                             "repo": {
                                 "name": "repo",

@@ -38,6 +38,7 @@ class PullRequestLabeledStrategy implements CommandStrategyInterface
      *             }
      *         },
      *         number: int,
+     *         draft: bool,
      *     },
      *     label: array{
      *        name: string
