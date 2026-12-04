@@ -63,7 +63,7 @@ class PullRequestLabeledStrategy implements CommandStrategyInterface
             ),
         ];
 
-        if ('waiting for qa by community' === strtolower($labelName)) {
+        if ('waiting for qa by community' === strtolower($labelName) && false === $payload['pull_request']['draft']) {
             $commands[] = new NotifyCommunityQACommand(
                 $repoOwner,
                 $repoName,

@@ -15,8 +15,7 @@ class PullRequestSynchronizeStrategy implements CommandStrategyInterface
 {
     public function __construct(
         private readonly string $pullRequestDashboardNumber,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array{
@@ -43,6 +42,7 @@ class PullRequestSynchronizeStrategy implements CommandStrategyInterface
      *             }
      *         },
      *         number: int,
+     *         labels?: array<array{name: string}>,
      *     },
      * } $payload
      *
@@ -53,18 +53,22 @@ class PullRequestSynchronizeStrategy implements CommandStrategyInterface
         $repoOwner = $payload['pull_request']['base']['repo']['owner']['login'];
         $repoName = $payload['pull_request']['base']['repo']['name'];
         $prNumber = (string) $payload['pull_request']['number'];
+        $labels = array_column($payload['pull_request']['labels'] ?? [], 'name');
 
-        return [
+        return array_values(array_filter([
             new CheckTranslationsCommand(
                 $repoOwner,
                 $repoName,
                 $prNumber
             ),
-            // The author pushed a fix, and a former QA validation no longer covers the new code
-            new RemoveLabelCommand($repoOwner, $repoName, $prNumber, ['Waiting for author', ...PullRequest::QA_VALIDATED_LABELS]),
+            // The author pushed a fix, and a former QA validation no longer covers the new code.
+            // A rebase-only push doesn't change the code, so keep the labels in that case.
+            in_array(PullRequest::WAITING_FOR_REBASE, $labels, true)
+                ? null
+                : new RemoveLabelCommand($repoOwner, $repoName, $prNumber, [PullRequest::WAITING_FOR_AUTHOR, ...PullRequest::QA_VALIDATED_LABELS]),
             // The push may have dismissed stale approvals
             new AddLabelByApprovalCountCommand($repoOwner, $repoName, $prNumber),
             new MovePullRequestCardToColumnByApprovalCountCommand($this->pullRequestDashboardNumber, $repoOwner, $repoName, $prNumber, approvalsDropped: true, authorPushed: true),
-        ];
+        ]));
     }
 }

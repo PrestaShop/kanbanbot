@@ -9,6 +9,8 @@ class PullRequest
     public const WAITING_FOR_QA_LABELS = ['Waiting for QA', 'Waiting for QA by Community'];
     // hummingbird names its community label "QA by Community ✓"
     public const QA_VALIDATED_LABELS = ['QA ✔️', 'QA ✔️ by Community', 'QA by Community ✓'];
+    public const WAITING_FOR_AUTHOR = 'Waiting for author';
+    public const WAITING_FOR_REBASE = 'Waiting for rebase';
 
     /**
      * @param string[]   $labels
@@ -21,8 +23,7 @@ class PullRequest
         private string $targetBranch,
         private string $bodyDescription = '',
         private ?int $milestoneNumber = null,
-    ) {
-    }
+    ) {}
 
     /**
      * @param string[]   $labels
@@ -49,8 +50,8 @@ class PullRequest
     public function requestChanges(): void
     {
         $this->removeLabel(...self::WAITING_FOR_QA_LABELS);
-        if (!in_array('Waiting for author', $this->labels, true)) {
-            $this->labels[] = 'Waiting for author';
+        if (!in_array(PullRequest::WAITING_FOR_AUTHOR, $this->labels, true)) {
+            $this->labels[] = PullRequest::WAITING_FOR_AUTHOR;
         }
     }
 
@@ -79,7 +80,7 @@ class PullRequest
         }
         $validApprovals = array_filter(
             $this->approvals,
-            static fn (Approval $approval) => in_array($approval->author, $committers, true)
+            static fn(Approval $approval) => in_array($approval->author, $committers, true)
         );
         $requiredApprovals = 'PrestaShop' === $this->id->repositoryName ? 2 : 1;
 
