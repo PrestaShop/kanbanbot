@@ -14,8 +14,7 @@ class PullRequestLabeledStrategy implements CommandStrategyInterface
 {
     public function __construct(
         private readonly string $pullRequestDashboardNumber,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array{
@@ -64,7 +63,7 @@ class PullRequestLabeledStrategy implements CommandStrategyInterface
             ),
         ];
 
-        if ('Waiting for QA by Community' === $labelName) {
+        if ('waiting for qa by community' === strtolower($labelName)) {
             $commands[] = new NotifyCommunityQACommand(
                 $repoOwner,
                 $repoName,

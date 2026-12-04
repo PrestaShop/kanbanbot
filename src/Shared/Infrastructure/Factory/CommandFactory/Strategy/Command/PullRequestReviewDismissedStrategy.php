@@ -12,8 +12,7 @@ class PullRequestReviewDismissedStrategy implements CommandStrategyInterface
 {
     public function __construct(
         private readonly string $pullRequestDashboardNumber,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array{
@@ -22,7 +21,7 @@ class PullRequestReviewDismissedStrategy implements CommandStrategyInterface
      */
     public function supports(string $eventType, array $payload): bool
     {
-        return 'pull_request_review' === $eventType and 'dismissed' === $payload['action'];
+        return 'pull_request_review' === $eventType && 'dismissed' === $payload['action'];
     }
 
     /**
