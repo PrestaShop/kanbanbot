@@ -40,7 +40,8 @@ class RequestChangesStrategy implements CommandStrategyInterface
      *                 }
      *             }
      *         },
-     *         number: int
+     *         number: int,
+     *         draft?: bool
      *     }
      * } $payload
      *
@@ -53,11 +54,14 @@ class RequestChangesStrategy implements CommandStrategyInterface
         $prNumber = (string) $payload['pull_request']['number'];
 
         // Order matters: the approval count runs first so that RequestChanges always ends with "Waiting for QA" removed (QA KO).
-        return [
+        return array_values(array_filter([
             new AddLabelByApprovalCountCommand($repoOwner, $repoName, $prNumber),
             new RequestChangesCommand($repoOwner, $repoName, $prNumber),
-            // GitHub sends no "labeled" event when "Waiting for author" was already there, so move the card explicitly.
-            new MovePullRequestCardToColumnByLabelCommand($this->pullRequestDashboardNumber, $repoOwner, $repoName, $prNumber, 'Waiting for author'),
-        ];
+            // GitHub sends no "labeled" event when "Waiting for author" was already there, so move the card explicitly,
+            // unless the PR is a draft: moving the card would add it to the dashboard.
+            ($payload['pull_request']['draft'] ?? false)
+                ? null
+                : new MovePullRequestCardToColumnByLabelCommand($this->pullRequestDashboardNumber, $repoOwner, $repoName, $prNumber, 'Waiting for author'),
+        ]));
     }
 }

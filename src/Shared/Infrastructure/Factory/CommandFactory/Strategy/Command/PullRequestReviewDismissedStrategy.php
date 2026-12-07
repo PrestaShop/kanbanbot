@@ -37,6 +37,7 @@ class PullRequestReviewDismissedStrategy implements CommandStrategyInterface
      *             }
      *         },
      *         number: int,
+     *         draft?: bool,
      *     },
      * } $payload
      *
@@ -48,9 +49,12 @@ class PullRequestReviewDismissedStrategy implements CommandStrategyInterface
         $repoName = $payload['pull_request']['base']['repo']['name'];
         $prNumber = (string) $payload['pull_request']['number'];
 
-        return [
+        return array_values(array_filter([
             new AddLabelByApprovalCountCommand($repoOwner, $repoName, $prNumber),
-            new MovePullRequestCardToColumnByApprovalCountCommand($this->pullRequestDashboardNumber, $repoOwner, $repoName, $prNumber, approvalsDropped: true),
-        ];
+            // Moving the card would add a draft PR to the dashboard
+            ($payload['pull_request']['draft'] ?? false)
+                ? null
+                : new MovePullRequestCardToColumnByApprovalCountCommand($this->pullRequestDashboardNumber, $repoOwner, $repoName, $prNumber, approvalsDropped: true),
+        ]));
     }
 }

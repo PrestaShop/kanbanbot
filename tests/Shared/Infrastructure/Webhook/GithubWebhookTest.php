@@ -108,6 +108,55 @@ class GithubWebhookTest extends WebTestCase
                     new MovePullRequestCardToColumnByApprovalCountCommand(projectNumber: '17', repositoryOwner: 'owner', repositoryName: 'repo', pullRequestNumber: '123', approvalsDropped: true),
                 ],
             ],
+            'Changes requested on a draft' => [
+                'pull_request_review',
+                '{
+                    "action": "submitted",
+                    "pull_request": {
+                        "base": {
+                            "repo": {
+                                "name": "repo",
+                                "owner": {
+                                    "login": "owner"
+                                }
+                            }
+                        },
+                        "draft": true,
+                        "number": 123
+                    },
+                    "review": {
+                      "state": "changes_requested"
+                    }
+                }',
+                [
+                    new AddLabelByApprovalCountCommand(repositoryOwner: 'owner', repositoryName: 'repo', pullRequestNumber: '123'),
+                    new RequestChangesCommand(repositoryOwner: 'owner', repositoryName: 'repo', pullRequestNumber: '123'),
+                ],
+            ],
+            'Review dismissed on a draft' => [
+                'pull_request_review',
+                '{
+                    "action": "dismissed",
+                    "pull_request": {
+                        "base": {
+                            "repo": {
+                                "name": "repo",
+                                "owner": {
+                                    "login": "owner"
+                                }
+                            }
+                        },
+                        "draft": true,
+                        "number": 123
+                    },
+                    "review": {
+                      "state": "dismissed"
+                    }
+                }',
+                [
+                    new AddLabelByApprovalCountCommand(repositoryOwner: 'owner', repositoryName: 'repo', pullRequestNumber: '123'),
+                ],
+            ],
             'QA validated' => [
                 'pull_request',
                 '{
@@ -610,6 +659,34 @@ class GithubWebhookTest extends WebTestCase
                     new RemoveLabelCommand(repositoryOwner: 'owner', repositoryName: 'repo', pullRequestNumber: '123', labels: ['Waiting for author', 'QA ✔️', 'QA ✔️ by Community', 'QA by Community ✓']),
                     new AddLabelByApprovalCountCommand(repositoryOwner: 'owner', repositoryName: 'repo', pullRequestNumber: '123'),
                     new MovePullRequestCardToColumnByApprovalCountCommand(projectNumber: '17', repositoryOwner: 'owner', repositoryName: 'repo', pullRequestNumber: '123', approvalsDropped: true, authorPushed: true),
+                ],
+            ],
+            'Push on a draft' => [
+                'pull_request',
+                '{
+                    "action": "synchronize",
+                    "pull_request": {
+                        "base": {
+                            "repo": {
+                                "name": "repo",
+                                "owner": {
+                                    "login": "owner"
+                                }
+                            }
+                        },
+                        "state": "open",
+                        "draft": true,
+                        "number": 123
+                    }
+                }',
+                [
+                    new CheckTranslationsCommand(
+                        repositoryOwner: 'owner',
+                        repositoryName: 'repo',
+                        pullRequestNumber: '123'
+                    ),
+                    new RemoveLabelCommand(repositoryOwner: 'owner', repositoryName: 'repo', pullRequestNumber: '123', labels: ['Waiting for author', 'QA ✔️', 'QA ✔️ by Community', 'QA by Community ✓']),
+                    new AddLabelByApprovalCountCommand(repositoryOwner: 'owner', repositoryName: 'repo', pullRequestNumber: '123'),
                 ],
             ],
             [

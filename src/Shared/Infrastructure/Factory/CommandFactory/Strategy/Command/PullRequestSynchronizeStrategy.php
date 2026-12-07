@@ -43,6 +43,7 @@ class PullRequestSynchronizeStrategy implements CommandStrategyInterface
      *             }
      *         },
      *         number: int,
+     *         draft?: bool,
      *         labels?: array<array{name: string}>,
      *     },
      * } $payload
@@ -69,7 +70,10 @@ class PullRequestSynchronizeStrategy implements CommandStrategyInterface
                 : new RemoveLabelCommand($repoOwner, $repoName, $prNumber, [PullRequest::WAITING_FOR_AUTHOR, ...PullRequest::QA_VALIDATED_LABELS]),
             // The push may have dismissed stale approvals
             new AddLabelByApprovalCountCommand($repoOwner, $repoName, $prNumber),
-            new MovePullRequestCardToColumnByApprovalCountCommand($this->pullRequestDashboardNumber, $repoOwner, $repoName, $prNumber, approvalsDropped: true, authorPushed: true),
+            // Moving the card would add a draft PR to the dashboard
+            ($payload['pull_request']['draft'] ?? false)
+                ? null
+                : new MovePullRequestCardToColumnByApprovalCountCommand($this->pullRequestDashboardNumber, $repoOwner, $repoName, $prNumber, approvalsDropped: true, authorPushed: true),
         ]));
     }
 }
