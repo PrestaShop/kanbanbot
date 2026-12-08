@@ -51,7 +51,7 @@ Before pushing a commit you can run `composer local-ci to` check if everything i
 
 ## Deployment of kanbanbot new version
 
-1. Bump the version number in `app.version` variable in the [config/service.php](config/services.php) file!
+1. The version comes from the `APP_VERSION` env var, set at Docker build time from the release tag (`--build-arg APP_VERSION=<tag>` in kanbanbot-cd). No bump needed in the code.
 2. Follow the GitHub workflow described below to deploy latest version of `main` branch
 
 You can verify the deployed version : ping the `/healthcheck` route that will return the version number.
