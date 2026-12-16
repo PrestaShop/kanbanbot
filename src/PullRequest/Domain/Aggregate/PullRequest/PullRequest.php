@@ -9,6 +9,7 @@ class PullRequest
     public const WAITING_FOR_QA_LABELS = ['Waiting for QA', 'Waiting for QA by Community'];
     // hummingbird names its community label "QA by Community ✓"
     public const QA_VALIDATED_LABELS = ['QA ✔️', 'QA ✔️ by Community', 'QA by Community ✓'];
+    public const NO_NEED_FOR_QA = 'No need for QA';
     public const WAITING_FOR_AUTHOR = 'Waiting for author';
     public const WAITING_FOR_REBASE = 'Waiting for rebase';
 
@@ -69,7 +70,8 @@ class PullRequest
     }
 
     /**
-     * Adds "Waiting for QA" once the PR has enough committer approvals (unless it already waits for a QA or is validated),
+     * Adds "Waiting for QA" once the PR has enough committer approvals (unless it already waits for a QA, is validated,
+     * or needs no QA),
      * removes the "Waiting for QA" labels when it falls below.
      *
      * @param string[] $committers
@@ -87,7 +89,11 @@ class PullRequest
 
         if (count($validApprovals) < $requiredApprovals) {
             $this->removeLabel(...self::WAITING_FOR_QA_LABELS);
-        } elseif (!$this->isQAValidated() && [] === array_intersect(self::WAITING_FOR_QA_LABELS, $this->labels)) {
+        } elseif (
+            !$this->isQAValidated()
+            && !in_array(self::NO_NEED_FOR_QA, $this->labels, true)
+            && [] === array_intersect(self::WAITING_FOR_QA_LABELS, $this->labels)
+        ) {
             $this->labels[] = 'Waiting for QA';
         }
     }
