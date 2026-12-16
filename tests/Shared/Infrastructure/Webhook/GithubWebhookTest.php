@@ -205,6 +205,30 @@ class GithubWebhookTest extends WebTestCase
                     new RemoveLabelCommand(repositoryOwner: 'owner', repositoryName: 'repo', pullRequestNumber: '123', labels: PullRequest::WAITING_FOR_QA_LABELS),
                 ],
             ],
+            'No need for QA' => [
+                'pull_request',
+                '{
+                    "action": "labeled",
+                    "label": {
+                        "name": "No need for QA"
+                    },
+                    "pull_request": {
+                        "base": {
+                            "repo": {
+                                "name": "repo",
+                                "owner": {
+                                    "login": "owner"
+                                }
+                            }
+                        },
+                        "number": 123
+                    }
+                }',
+                [
+                    new MovePullRequestCardToColumnByLabelCommand(projectNumber: '17', repositoryOwner: 'owner', repositoryName: 'repo', pullRequestNumber: '123', label: 'No need for QA'),
+                    new RemoveLabelCommand(repositoryOwner: 'owner', repositoryName: 'repo', pullRequestNumber: '123', labels: PullRequest::WAITING_FOR_QA_LABELS),
+                ],
+            ],
             [
                 'pull_request_review',
                 '{

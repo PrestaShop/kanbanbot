@@ -73,7 +73,7 @@ class PullRequestLabeledStrategy implements CommandStrategyInterface
             );
         }
 
-        if (in_array($labelName, PullRequest::QA_VALIDATED_LABELS, true)) {
+        if (in_array($labelName, [...PullRequest::QA_VALIDATED_LABELS, PullRequest::NO_NEED_FOR_QA], true)) {
             $commands[] = new RemoveLabelCommand($repoOwner, $repoName, $prNumber, PullRequest::WAITING_FOR_QA_LABELS);
         }
 

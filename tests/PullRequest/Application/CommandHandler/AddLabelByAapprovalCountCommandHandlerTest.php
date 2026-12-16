@@ -164,6 +164,16 @@ class AddLabelByAapprovalCountCommandHandlerTest extends TestCase
                 [new Approval('lartist'), new Approval('nicosomb')],
                 ['QA ✔️ by Community'],
             ],
+            'No need for QA: label not added' => [
+                ['No need for QA'],
+                new PullRequestId(
+                    repositoryOwner: 'PrestaShop',
+                    repositoryName: 'PrestaShop',
+                    pullRequestNumber: 'pullRequestNumber'
+                ),
+                [new Approval('lartist'), new Approval('nicosomb')],
+                ['No need for QA'],
+            ],
             'Waiting for community QA: no "Waiting for QA" added' => [
                 ['Waiting for QA by Community'],
                 new PullRequestId(
