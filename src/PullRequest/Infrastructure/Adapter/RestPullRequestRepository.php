@@ -9,6 +9,7 @@ use App\PullRequest\Domain\Aggregate\PullRequest\PullRequest;
 use App\PullRequest\Domain\Aggregate\PullRequest\PullRequestDiff;
 use App\PullRequest\Domain\Aggregate\PullRequest\PullRequestId;
 use App\PullRequest\Domain\Gateway\PullRequestRepositoryInterface;
+use App\Shared\Infrastructure\Provider\GithubListProvider;
 use Symfony\Component\Validator\ConstraintViolationListInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Twig\Environment;
@@ -18,6 +19,7 @@ class RestPullRequestRepository implements PullRequestRepositoryInterface
     public function __construct(
         private readonly HttpClientInterface $githubClient,
         private readonly Environment $twig,
+        private readonly GithubListProvider $githubListProvider,
     ) {
     }
 
@@ -59,7 +61,8 @@ class RestPullRequestRepository implements PullRequestRepositoryInterface
      */
     public function getApprovals(PullRequestId $pullRequestId): array
     {
-        $reviews = $this->githubClient->request('GET', '/repos/'.$pullRequestId->repositoryOwner.'/'.$pullRequestId->repositoryName.'/pulls/'.$pullRequestId->pullRequestNumber.'/reviews')->toArray();
+        /** @var array<int, array{state: string, user: array{login: string}}> $reviews */
+        $reviews = $this->githubListProvider->findAll('/repos/'.$pullRequestId->repositoryOwner.'/'.$pullRequestId->repositoryName.'/pulls/'.$pullRequestId->pullRequestNumber.'/reviews');
 
         $approvals = [];
         foreach ($reviews as $review) {
@@ -208,7 +211,8 @@ class RestPullRequestRepository implements PullRequestRepositoryInterface
      */
     private function getExistingComment(PullRequestId $pullRequestId, string $commentMarker): ?array
     {
-        $comments = $this->githubClient->request('GET', '/repos/'.$pullRequestId->repositoryOwner.'/'.$pullRequestId->repositoryName.'/issues/'.$pullRequestId->pullRequestNumber.'/comments')->toArray();
+        /** @var array<int, array{id: string, body: string}> $comments */
+        $comments = $this->githubListProvider->findAll('/repos/'.$pullRequestId->repositoryOwner.'/'.$pullRequestId->repositoryName.'/issues/'.$pullRequestId->pullRequestNumber.'/comments');
 
         foreach ($comments as $comment) {
             if (str_contains($comment['body'], $commentMarker)) {

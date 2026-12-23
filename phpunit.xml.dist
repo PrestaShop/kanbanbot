@@ -17,6 +17,7 @@
     <testsuite name="integration_tests">
       <directory>tests/PullRequest/Infrastructure/Adapter</directory>
       <directory>tests/PullRequestDashboard/Infrastructure/Adapter</directory>
+      <file>tests/Shared/Infrastructure/Adapter/RestGithubCommitterRepositoryPaginationTest.php</file>
     </testsuite>
     <testsuite name="endtoend_tests">
       <directory>tests/Shared/Infrastructure/Controller</directory>

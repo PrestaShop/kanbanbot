@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shared\Infrastructure\Adapter;
 
 use App\Shared\Domain\Gateway\CommitterRepositoryInterface;
+use App\Shared\Infrastructure\Provider\GithubListProvider;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -14,15 +15,16 @@ class RestGithubCommitterRepository implements CommitterRepositoryInterface
     public function __construct(
         private readonly HttpClientInterface $githubClient,
         private readonly CacheInterface $cache,
+        private readonly GithubListProvider $githubListProvider,
     ) {
     }
 
     public function findAll(string $organisation): array
     {
-        return array_map(
-            fn (array $committer) => $committer['login'],
-            $this->githubClient->request('GET', '/orgs/'.$organisation.'/teams/committers/members')->toArray()
-        );
+        /** @var array<int, array{login: string}> $members */
+        $members = $this->githubListProvider->findAll('/orgs/'.$organisation.'/teams/committers/members');
+
+        return array_column($members, 'login');
     }
 
     public function isNewContributor(string $owner, string $repo, string $committer): bool
